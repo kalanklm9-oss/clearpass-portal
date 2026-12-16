@@ -1,0 +1,158 @@
+/* ClearPass Academic Design System — Shared Styles */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  --cp-main-blue: #0000FF;
+  --cp-accent-orange: #FF4A00;
+  --cp-muted-indigo: #4D4DB3;
+  --cp-accent-muted: #B36A4D;
+  --cp-success: #146C2E;
+  --cp-warning: #9A5800;
+  --cp-error: #BA1A1A;
+  --cp-bg: #FBF8FF;
+  --cp-surface: #FFFFFF;
+}
+
+body {
+  font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Red Hat Text', system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: 'Spline Sans Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official College Seal Watermark & Stamp */
+.college-seal-stamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.seal-rotate-slow {
+  animation: seal-spin 60s linear infinite;
+}
+
+@keyframes seal-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Floating Role Switcher Bar */
+.cp-portal-dock {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(26, 27, 38, 0.92);
+  backdrop-filter: blur(12px);
+  color: #F1EFFF;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(197, 196, 219, 0.2);
+  font-size: 13px;
+}
+
+.cp-portal-dock select {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.cp-portal-dock select option {
+  background: #1A1B26;
+  color: #FFFFFF;
+}
+
+.cp-portal-dock a,
+.cp-portal-dock button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+
+.cp-portal-dock .cp-btn-primary {
+  background: #0000FF;
+  color: #FFFFFF;
+}
+
+.cp-portal-dock .cp-btn-primary:hover {
+  background: #343DFF;
+}
+
+.cp-portal-dock .cp-btn-ghost {
+  background: rgba(255, 255, 255, 0.1);
+  color: #F1EFFF;
+}
+
+.cp-portal-dock .cp-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Toast Notification */
+.cp-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  background: #1A1B26;
+  color: #FFFFFF;
+  padding: 12px 18px;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  border-left: 4px solid #146C2E;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: cp-slide-in 0.25s ease-out;
+}
+
+@keyframes cp-slide-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Print Styles for No-Due Slip */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .no-print,
+  .cp-portal-dock {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: 2px solid #1A1B26 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}
