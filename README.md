@@ -20,7 +20,7 @@ ClearPass brings students, department staff, HODs, and college administrators in
 | Vice Principal | `VP-01` | Dr. S. Radhakrishnan | `vice-principal.html` |
 | Principal | `PRIN-01` | Dr. K. Jayakumar | `principal.html` |
 | Admin Console | `ADM-01` | College Admin | `admin.html` |
-| Developer Admin | Use a locally configured development account | — | `developer.html` |
+| Developer Admin | `nitheshs914@gmail.com` (`Nandhu@2008`) | Nithesh S | `developer.html` |
 
 ---
 
