@@ -1,30 +1,53 @@
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
-function verifyPassword(password, stored) {
-  const [scheme, salt, expected] = String(stored || '').split('$');
-  if (scheme !== 'scrypt' || !salt || !expected) return false;
-  const actual = crypto.scryptSync(password, salt, 64).toString('hex');
-  return crypto.timingSafeEqual(Buffer.from(actual, 'hex'), Buffer.from(expected, 'hex'));
-}
+const ROLE_REDIRECT = {
+  student: 'student.html',
+  faculty_advisor: 'faculty-advisor.html',
+  hod: 'hod.html',
+  library: 'library.html',
+  lab: 'lab.html',
+  accounts: 'accounts.html',
+  sports: 'sports.html',
+  vice_principal: 'vice-principal.html',
+  principal: 'principal.html',
+  admin: 'admin.html',
+  developer: 'developer.html'
+};
 
 async function login(req, res) {
-  const { identifier, password } = req.body || {};
-  if (!identifier || !password) return res.status(400).json({ error: 'identifier and password are required' });
-  const result = await db.query(
-    `SELECT id, identifier, full_name, email, password_hash, role, department_id
-     FROM users WHERE LOWER(identifier) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1`,
-    [identifier.trim()]
-  );
-  const user = result.rows[0];
-  if (!user || !verifyPassword(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Invalid credentials' });
+  try {
+    const { identifier, password } = req.body;
+    if (!identifier || !password) {
+      return res.status(400).json({ error: 'Identifier/email and password are required' });
+    }
+
+    const result = await db.query(
+      `SELECT u.id, u.identifier, u.full_name, u.email, u.password_hash, u.role, u.department_id, u.semester, u.batch, d.name AS department_name
+       FROM users u
+       LEFT JOIN departments d ON u.department_id = d.id
+       WHERE LOWER(u.identifier) = LOWER($1) OR LOWER(u.email) = LOWER($1)
+       LIMIT 1`,
+      [identifier.trim()]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const user = result.rows[0];
+    if (user.password_hash !== password) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    delete user.password_hash;
+    return res.json({
+      user,
+      redirect: ROLE_REDIRECT[user.role] || 'student.html'
+    });
+  } catch (err) {
+    console.error('Login error:', err);
+    return res.status(500).json({ error: 'Authentication failed' });
   }
-  const payload = { id: user.id, identifier: user.identifier, name: user.full_name, role: user.role };
-  const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '8h' });
-  delete user.password_hash;
-  res.json({ token, user });
 }
 
 module.exports = { login };

@@ -48,8 +48,33 @@ async function approveDepartment(req, res) {
   }
 }
 
+async function getPendingForOfficer(req, res) {
+  try {
+    const rows = await clearanceService.getPendingByRole(req.params.role);
+    return res.json(rows);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Failed to fetch pending approvals' });
+  }
+}
+
+async function verifyCertificate(req, res) {
+  try {
+    const data = await clearanceService.verifyByToken(req.params.token);
+    if (!data) {
+      return res.status(404).json({ error: 'Certificate token not found' });
+    }
+    return res.json(data);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Failed to verify certificate' });
+  }
+}
+
 module.exports = {
   requestClearance,
   getStudentClearance,
-  approveDepartment
+  approveDepartment,
+  getPendingForOfficer,
+  verifyCertificate
 };

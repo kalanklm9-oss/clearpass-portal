@@ -78,13 +78,63 @@ async function updateApproval({ requestId, authorityRole, officerId, status, due
        WHERE id = $2`,
       [token, requestId]
     );
+  } else if (status === 'FLAGGED') {
+    await db.query(
+      `UPDATE clearance_requests
+       SET overall_status = 'FLAGGED', certificate_token = NULL, issued_at = NULL
+       WHERE id = $1`,
+      [requestId]
+    );
   }
 
   return res.rows[0];
 }
 
+async function getPendingByRole(authorityRole) {
+  const res = await db.query(
+    `SELECT ca.id AS approval_id, ca.request_id, ca.authority_role, ca.status, ca.due_amount, ca.remarks, ca.verified_at,
+            cr.purpose, cr.overall_status, cr.created_at,
+            u.id AS student_id, u.identifier AS admission_no, u.full_name AS student_name, u.semester, u.batch,
+            d.name AS department_name
+     FROM clearance_approvals ca
+     JOIN clearance_requests cr ON ca.request_id = cr.id
+     JOIN users u ON cr.student_id = u.id
+     LEFT JOIN departments d ON u.department_id = d.id
+     WHERE ca.authority_role = $1
+     ORDER BY cr.created_at DESC`,
+    [authorityRole]
+  );
+  return res.rows;
+}
+
+async function verifyByToken(token) {
+  const reqRes = await db.query(
+    `SELECT cr.*, u.identifier AS admission_no, u.full_name AS student_name, u.semester, u.batch, d.name AS department_name
+     FROM clearance_requests cr
+     JOIN users u ON cr.student_id = u.id
+     LEFT JOIN departments d ON u.department_id = d.id
+     WHERE cr.certificate_token = $1
+     LIMIT 1`,
+    [token]
+  );
+  if (reqRes.rows.length === 0) return null;
+
+  const request = reqRes.rows[0];
+  const approvalsRes = await db.query(
+    `SELECT ca.*, u.full_name AS officer_name
+     FROM clearance_approvals ca
+     LEFT JOIN users u ON ca.officer_id = u.id
+     WHERE ca.request_id = $1
+     ORDER BY ca.id ASC`,
+    [request.id]
+  );
+  return { ...request, approvals: approvalsRes.rows };
+}
+
 module.exports = {
   createClearanceRequest,
   getClearanceByStudent,
-  updateApproval
+  updateApproval,
+  getPendingByRole,
+  verifyByToken
 };

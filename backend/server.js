@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
+const authRoutes = require('./routes/authRoutes');
 const clearanceRoutes = require('./routes/clearanceRoutes');
 
 const app = express();
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'ClearPass API' });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/clearance', clearanceRoutes);
 
 app.listen(PORT, () => {
