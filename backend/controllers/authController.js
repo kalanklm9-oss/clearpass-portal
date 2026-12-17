@@ -21,12 +21,11 @@ async function fetchUserViaSupabaseRest(identifier) {
 
   const q = encodeURIComponent(identifier.trim());
   const endpoint = `${url}/rest/v1/users?or=(identifier.ilike.${q},email.ilike.${q})&select=id,identifier,full_name,email,password_hash,role,department_id,semester,batch&limit=1`;
-  const res = await fetch(endpoint, {
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`
-    }
-  });
+  const headers = { apikey: key };
+  if (key.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  const res = await fetch(endpoint, { headers });
   if (!res.ok) return null;
   const rows = await res.json();
   return rows && rows.length > 0 ? rows[0] : null;
