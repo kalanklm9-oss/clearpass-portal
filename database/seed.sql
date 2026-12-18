@@ -10,7 +10,7 @@ INSERT INTO departments (code, name) VALUES
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO users (identifier, full_name, email, password_hash, role, department_id, semester, batch) VALUES
-  ('UKF21CS042', 'Aarav Krishnan', 'aarav.cs21@ukfcet.ac.in', 'demo1234', 'student', 1, 'S8', '2021-2025'),
+  ('UKF21CS042', 'Aarav Krishnan', 'acet.acarav.cs21@ukf.in', 'demo1234', 'student', 1, 'S8', '2021-2025'),
   ('UKF21CS018', 'Diya Menon', 'diya.cs21@ukfcet.ac.in', 'demo1234', 'student', 1, 'S8', '2021-2025'),
   ('FAC-CSE-01', 'Prof. Meera Nair', 'meera.nair@ukfcet.ac.in', 'demo1234', 'faculty_advisor', 1, NULL, NULL),
   ('HOD-CSE-01', 'Dr. Vishnu Prasad', 'hod.cse@ukfcet.ac.in', 'demo1234', 'hod', 1, NULL, NULL),
