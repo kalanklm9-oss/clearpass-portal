@@ -348,6 +348,15 @@
     if (avatarSpan) avatarSpan.textContent = initials;
     if (nameEl) nameEl.textContent = fullName;
     if (idEl) idEl.textContent = user.identifier || user.email || '';
+
+    const profileCard = document.querySelector('aside .border-t .flex.items-center.gap-3');
+    if (profileCard) {
+      profileCard.style.cursor = 'pointer';
+      profileCard.title = 'View Profile';
+      profileCard.addEventListener('click', () => {
+        window.location.href = 'profile.html';
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
