@@ -220,7 +220,67 @@
         return;
       }
 
-      // Staff / Officer: Approve / Clear / Verify / Issue / Revoke
+      // Student: Dispute a flagged due
+      if (currentFile() === 'student.html' && text.includes('dispute')) {
+        e.preventDefault();
+        const approvalId = Number(btn.dataset.approvalId || 1);
+        const reason = window.prompt('Enter reason for disputing this due:', 'Already returned / paid') || 'Disputed by student';
+        try {
+          await apiRequest('/api/clearance/disputes', {
+            method: 'POST',
+            body: JSON.stringify({ approvalId, studentId: user ? user.id : 1, reason })
+          });
+          btn.disabled = true;
+          btn.textContent = 'Disputed';
+          showToast('Dispute submitted to Vice Principal.');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+        return;
+      }
+
+      // Vice Principal: Waive or Reject Dispute
+      if (currentFile() === 'vice-principal.html' && (text.includes('waive') || text.includes('reject'))) {
+        e.preventDefault();
+        const disputeId = Number(btn.dataset.disputeId || 1);
+        const decision = text.includes('waive') ? 'WAIVED' : 'REJECTED';
+        try {
+          await apiRequest(`/api/clearance/disputes/${disputeId}/resolve`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              vpId: user ? user.id : null,
+              decision,
+              note: decision === 'WAIVED' ? 'Due waived by Vice Principal' : 'Dispute rejected by Vice Principal'
+            })
+          });
+          btn.disabled = true;
+          btn.textContent = decision === 'WAIVED' ? 'Waived ✓' : 'Rejected';
+          showToast(`Dispute ${decision.toLowerCase()} in database.`);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+        return;
+      }
+
+      // Admin / Principal: Revoke No-Due Slip
+      if ((currentFile() === 'admin.html' || currentFile() === 'principal.html') && text.includes('revoke')) {
+        e.preventDefault();
+        const requestId = Number(btn.dataset.requestId || 1);
+        try {
+          await apiRequest(`/api/clearance/requests/${requestId}/revoke`, {
+            method: 'PATCH',
+            body: JSON.stringify({ reason: 'Revoked by authority' })
+          });
+          btn.disabled = true;
+          btn.textContent = 'Revoked';
+          showToast('No-Due Slip revoked in database.', true);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+        return;
+      }
+
+      // Staff / Officer: Approve / Clear / Verify / Issue / Flag
       if (roleKey && (text === 'approve' || text === 'clear' || text === 'verify' || text === 'issue')) {
         e.preventDefault();
         const requestId = Number(btn.dataset.requestId || 1);

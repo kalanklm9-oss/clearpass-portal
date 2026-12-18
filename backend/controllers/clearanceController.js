@@ -44,7 +44,7 @@ async function approveDepartment(req, res) {
     return res.json(updated);
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: 'Failed to update department approval' });
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Failed to update department approval' });
   }
 }
 
@@ -71,10 +71,67 @@ async function verifyCertificate(req, res) {
   }
 }
 
+async function submitDispute(req, res) {
+  try {
+    const { approvalId, studentId, reason } = req.body;
+    if (!approvalId || !studentId || !reason) {
+      return res.status(400).json({ error: 'approvalId, studentId, and reason are required' });
+    }
+    const dispute = await clearanceService.createDispute(approvalId, studentId, reason);
+    return res.status(201).json(dispute);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: err.message || 'Failed to submit dispute' });
+  }
+}
+
+async function listDisputes(req, res) {
+  try {
+    const rows = await clearanceService.getOpenDisputes();
+    return res.json(rows);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: err.message || 'Failed to fetch disputes' });
+  }
+}
+
+async function resolveDispute(req, res) {
+  try {
+    const { vpId, decision, note } = req.body;
+    if (!decision) {
+      return res.status(400).json({ error: 'decision (WAIVED or REJECTED) is required' });
+    }
+    const result = await clearanceService.resolveDispute({
+      disputeId: Number(req.params.id),
+      vpId: vpId || null,
+      decision,
+      note
+    });
+    return res.json(result);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: err.message || 'Failed to resolve dispute' });
+  }
+}
+
+async function revokeRequest(req, res) {
+  try {
+    const result = await clearanceService.revokeClearance(Number(req.params.id), req.body?.reason);
+    return res.json(result);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: err.message || 'Failed to revoke No-Due Slip' });
+  }
+}
+
 module.exports = {
   requestClearance,
   getStudentClearance,
   approveDepartment,
   getPendingForOfficer,
+  submitDispute,
+  listDisputes,
+  resolveDispute,
+  revokeRequest,
   verifyCertificate
 };
